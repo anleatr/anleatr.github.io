@@ -1,4 +1,5 @@
 @import "katex/dist/katex.min.css";
+@import "../../integrations/asera-timeline/styles.css";
 
 :root {
 	color-scheme: light;

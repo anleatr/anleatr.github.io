@@ -1,0 +1,9 @@
+{
+  "id": "asera-timeline",
+  "name": "Asera Timeline",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "在笔记正文中插入并编辑横向时间轴，发布后保留卡片布局。",
+  "author": "Asera",
+  "isDesktopOnly": false
+}

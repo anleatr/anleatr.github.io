@@ -1,0 +1,9 @@
+{
+  "id": "maple-slash",
+  "name": "枫笺 · Maple Slash",
+  "version": "1.0.0",
+  "minAppVersion": "1.14.4",
+  "description": "输入 / 插入表格或时间轴，直接在正文中编辑。",
+  "author": "Asera",
+  "isDesktopOnly": false
+}

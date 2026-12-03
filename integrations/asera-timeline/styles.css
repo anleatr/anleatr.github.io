@@ -1,0 +1,151 @@
+.asera-timeline {
+  --at-ink: var(--text-normal, var(--text, #28323b));
+  --at-muted: var(--text-muted, var(--muted, #536270));
+  --at-paper: var(--background-primary, var(--surface, #fff));
+  --at-line: color-mix(in srgb, var(--at-muted) 42%, transparent);
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  color: var(--at-ink);
+  line-height: 1.4;
+}
+
+.asera-timeline > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto 1.6rem auto;
+  width: max-content;
+  list-style: none;
+  margin: 0;
+  padding: .8rem .2rem;
+}
+
+.asera-timeline > ol > li {
+  --at-accent: #507bec;
+  display: grid;
+  position: relative;
+  grid-row: 1 / 4;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  width: clamp(10.8rem, 22vw, 13.8rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.asera-timeline > ol > li:nth-child(4n + 2) { --at-accent: #41935d; }
+.asera-timeline > ol > li:nth-child(4n + 3) { --at-accent: #2099bd; }
+.asera-timeline > ol > li:nth-child(4n) { --at-accent: #9a74ba; }
+.asera-timeline > ol > li::before,
+.asera-timeline > ol > li:not(.at-tail)::after {
+  content: "";
+  grid-area: 2 / 1;
+  align-self: center;
+}
+.asera-timeline > ol > li::before { border-top: 1px dashed var(--at-line); }
+.asera-timeline > ol > li:first-child::before { margin-inline-start: 50%; }
+.asera-timeline > ol > li:last-child::before { margin-inline-end: 50%; }
+.asera-timeline > ol > li:not(.at-tail)::after {
+  justify-self: center;
+  width: .65rem;
+  height: .65rem;
+  border: 2px solid var(--at-paper);
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: var(--at-accent);
+}
+
+.asera-timeline .at-card {
+  --at-fill: color-mix(in srgb, var(--at-accent) 17%, var(--at-paper));
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  min-width: 0;
+  margin-inline: .45rem;
+  padding: .7rem .85rem;
+  border-radius: .55rem;
+  background: var(--at-fill);
+  text-align: start;
+}
+.asera-timeline .at-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -.23rem;
+  width: .52rem;
+  height: .52rem;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--at-fill);
+}
+.asera-timeline .at-date {
+  grid-area: 3 / 1;
+  align-self: start;
+  text-align: center;
+  color: var(--at-muted);
+  font-size: .82rem;
+}
+.asera-timeline li:nth-child(even) > .at-card { grid-row: 3; align-self: start; }
+.asera-timeline li:nth-child(even) > .at-card::after { top: -.23rem; bottom: auto; }
+.asera-timeline li:nth-child(even) > .at-date { grid-row: 1; align-self: end; }
+.asera-timeline .at-card > :is(strong, span),
+.asera-timeline span.at-date { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.asera-timeline .at-card > strong, .asera-timeline [data-field="title"] { font-size: 1rem; font-weight: 600; }
+.asera-timeline .at-card > span, .asera-timeline [data-field="details"] { font-size: .88rem; color: var(--at-muted); }
+.asera-timeline .at-card > strong:not(:empty) + span:not(:empty) { margin-top: .2rem; }
+.asera-timeline .at-card:not(:has(> :not(:empty))) { visibility: hidden; }
+.asera-timeline.at-editor .at-card { visibility: visible; }
+
+.asera-timeline.at-editor :is(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: .25rem;
+  padding: .2rem .25rem;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  font-family: inherit;
+  line-height: 1.4;
+}
+.asera-timeline.at-editor textarea { field-sizing: content; min-height: 1.7em; resize: none; }
+.asera-timeline.at-editor input.at-date { width: calc(100% - 1rem); justify-self: center; color: var(--at-muted); }
+.asera-timeline.at-editor :is(input, textarea)::placeholder { color: var(--at-muted); opacity: .83; }
+.asera-timeline.at-editor :is(input, textarea):focus { outline: 1.5px solid var(--at-accent); box-shadow: none; }
+.asera-timeline.at-editor button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+  line-height: 1;
+}
+.asera-timeline.at-editor button[data-action="remove"] {
+  position: absolute;
+  inset: -.45rem -.15rem auto auto;
+  width: 1.3rem;
+  height: 1.3rem;
+  font-size: 1rem;
+  background: var(--at-paper);
+  color: var(--at-muted);
+  opacity: 0;
+}
+.asera-timeline.at-editor button[hidden] { display: none; }
+.asera-timeline.at-editor .at-card:is(:hover, :focus-within) button { opacity: 1; }
+.asera-timeline.at-editor li.at-tail { width: 2.75rem; }
+.asera-timeline.at-editor button[data-action="add"] {
+  grid-area: 2 / 1;
+  place-self: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  font-size: 1.15rem;
+  color: white;
+  background: #476fe7;
+}

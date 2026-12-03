@@ -1,0 +1,12 @@
+@import "./vendor/table-tune.css";
+@import "../asera-timeline/styles.css";
+
+.maple-slash-item {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+}
+.maple-slash-icon {
+  display: inline-flex;
+  color: var(--text-accent);
+}
