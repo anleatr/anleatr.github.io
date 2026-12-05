@@ -10,3 +10,74 @@
   display: inline-flex;
   color: var(--text-accent);
 }
+
+.maple-selection-toolbar, .maple-format-palette {
+  position: fixed;
+  z-index: var(--layer-menu);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: var(--shadow-s);
+  user-select: none;
+}
+.maple-selection-toolbar[hidden], .maple-format-palette[hidden] { display: none; }
+.maple-format-group {
+  display: flex;
+  align-items: center;
+  padding-inline: 2px;
+}
+.maple-format-group + .maple-format-group {
+  border-inline-start: 1px solid var(--background-modifier-border);
+}
+.maple-selection-toolbar button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+}
+.maple-selection-toolbar button:hover, .maple-selection-toolbar button:focus-visible {
+  background: var(--background-modifier-hover);
+}
+.maple-selection-toolbar button:focus-visible { outline: 2px solid var(--interactive-accent); }
+.maple-selection-toolbar button:disabled { opacity: .35; cursor: default; }
+.maple-selection-toolbar svg { width: 17px; height: 17px; stroke-width: 1.8px; }
+.maple-selection-toolbar .maple-format-arrow { width: 20px; }
+.maple-format-arrow svg { width: 13px; }
+.maple-format-pen::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--maple-ink);
+}
+.maple-format-palette {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+}
+.maple-format-palette.maple-palette-above { top: auto; bottom: calc(100% + 5px); }
+.maple-format-swatch::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--maple-ink);
+}
+.maple-format-swatch[aria-pressed="true"]::before {
+  outline: 1px solid var(--text-normal);
+  outline-offset: 2px;
+}

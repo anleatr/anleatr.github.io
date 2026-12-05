@@ -3,7 +3,7 @@ title: 理解Diffusion Model
 description: ""
 imageFolder: Learning-Diffusion-Model
 pubDate: 2026-12-01T16:00+08:00
-updatedDate: 2026-12-03T16:07+08:00
+updatedDate: 2026-12-05T13:21+08:00
 ---
 ## 采样过程(如何从$x_t$采样到$x_{t-1}$)
 
@@ -12,7 +12,9 @@ updatedDate: 2026-12-03T16:07+08:00
 1. 前向加噪过程是一阶马尔可夫过程，即 $q(x_{t} | x_{t-1}, x_0) = q(x_{t}|q_{x-1})$ ，后面推导会用到
 2. 单步步长足够小（$\beta_t \rightarrow 0$ ，即总步数 T 很大）时，真实的反向单步分布 $q(x_{t-1}|x_t)$近似为高斯分布, TODO:  **这个留个坑，后面推一遍**
 
-### 推导过程(可跳过)
+### 推导过程
+
+因为推导过程太长了， 我们把重点内容高亮，以区分推导中的重要节点
 
 每一次加噪递推公式为: $x_t = \sqrt{1-\beta_t} x_{t-1} + \sqrt{\beta_t} \epsilon$，$\epsilon \sim \mathcal{N}(0, I)$ , $\beta_t \in (0,1)$, 当前步的噪声方差系数，由噪声调度器决定。
 
@@ -20,7 +22,7 @@ updatedDate: 2026-12-03T16:07+08:00
 
 根据高中数学，我们可以根据递推公式推出通用公式 ：
 $$x_t = \sqrt{\prod_{i=1}^t \alpha_i} x_0 + \sqrt{1-\prod_{i=1}^t \alpha_i } \epsilon, \epsilon \sim \mathcal{N}(0, I)$$
-令$\bar \alpha_t = \prod_{i=1}^t \alpha_i$, 得到$x_t = \sqrt{\bar \alpha_t} x_0+ \sqrt{1-\bar \alpha_t} \epsilon$, 这就是我们**最常见的形式**
+令$\bar \alpha_t = \prod_{i=1}^t \alpha_i$, 得到$x_t = \sqrt{\bar \alpha_t} x_0+ \sqrt{1-\bar \alpha_t} \epsilon$, 这就是我们最常见的形式
 
 记前向每一步的加噪方差为 $\beta_t$，累积信号保留系数为 $\bar{\alpha}_t = \prod_{k=1}^t (1 - \beta_k)$（对应下文中的 $\alpha_t = \sqrt{\bar{\alpha}_t}$，$\sigma_t = \sqrt{1 - \bar{\alpha}_t}$）。前向过程满足：
 

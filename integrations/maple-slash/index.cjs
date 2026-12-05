@@ -3,6 +3,7 @@ const { syntaxTree } = require("@codemirror/language");
 // TableTune 2.0.1 by DH mini (MIT), vendored from niixyz64-star/table-tune.
 const TableTune = require("./vendor/table-tune.cjs");
 const AseraTimeline = require("../asera-timeline/main.js");
+const { selectionToolbar } = require("./selection-toolbar.cjs");
 
 const actions = [
   { name: "表格", aliases: ["表格", "插入表格", "table"], icon: "table", command: "editor:insert-table" },
@@ -67,5 +68,6 @@ module.exports = class MapleSlash extends TableTune {
     await super.onload();
     this.addChild(new AseraTimeline(this.app, this.manifest));
     this.registerEditorSuggest(new InsertMenu(this.app));
+    this.registerEditorExtension(selectionToolbar(this.app));
   }
 };
