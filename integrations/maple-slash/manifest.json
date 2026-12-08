@@ -1,9 +1,9 @@
 {
   "id": "maple-slash",
-  "name": "枫笺 · Maple Slash",
-  "version": "1.1.0",
+  "name": "TexSpace",
+  "version": "1.2.1",
   "minAppVersion": "1.14.4",
-  "description": "输入 / 插入表格或时间轴，选中正文可快速排版和标记颜色。",
+  "description": "选中文字或行内公式即可高亮和排版，输入 / 可插入表格或时间轴。",
   "author": "Asera",
   "isDesktopOnly": false
 }

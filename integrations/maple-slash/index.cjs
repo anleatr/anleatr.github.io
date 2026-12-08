@@ -4,6 +4,8 @@ const { syntaxTree } = require("@codemirror/language");
 const TableTune = require("./vendor/table-tune.cjs");
 const AseraTimeline = require("../asera-timeline/main.js");
 const { selectionToolbar } = require("./selection-toolbar.cjs");
+const { mathHighlights } = require("./math-highlights.cjs");
+const { highlightBands } = require("./highlight-bands.cjs");
 
 const actions = [
   { name: "表格", aliases: ["表格", "插入表格", "table"], icon: "table", command: "editor:insert-table" },
@@ -48,7 +50,7 @@ class InsertMenu extends EditorSuggest {
   }
 }
 
-module.exports = class MapleSlash extends TableTune {
+module.exports = class TexSpace extends TableTune {
   commitColumnWidths(table, path, widths) {
     // The first resize adds a persistent ID to the table's Markdown header.
     // Finish the cell edit before rewriting that header in the outer editor.
@@ -68,6 +70,6 @@ module.exports = class MapleSlash extends TableTune {
     await super.onload();
     this.addChild(new AseraTimeline(this.app, this.manifest));
     this.registerEditorSuggest(new InsertMenu(this.app));
-    this.registerEditorExtension(selectionToolbar(this.app));
+    this.registerEditorExtension([selectionToolbar(this.app), mathHighlights, highlightBands]);
   }
 };

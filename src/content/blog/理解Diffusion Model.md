@@ -3,7 +3,7 @@ title: 理解Diffusion Model
 description: ""
 imageFolder: Learning-Diffusion-Model
 pubDate: 2026-12-01T16:00+08:00
-updatedDate: 2026-12-05T13:21+08:00
+updatedDate: 2026-12-05T18:06+08:00
 ---
 ## 采样过程(如何从$x_t$采样到$x_{t-1}$)
 
@@ -22,7 +22,7 @@ updatedDate: 2026-12-05T13:21+08:00
 
 根据高中数学，我们可以根据递推公式推出通用公式 ：
 $$x_t = \sqrt{\prod_{i=1}^t \alpha_i} x_0 + \sqrt{1-\prod_{i=1}^t \alpha_i } \epsilon, \epsilon \sim \mathcal{N}(0, I)$$
-令$\bar \alpha_t = \prod_{i=1}^t \alpha_i$, 得到$x_t = \sqrt{\bar \alpha_t} x_0+ \sqrt{1-\bar \alpha_t} \epsilon$, 这就是我们最常见的形式
+==🟠令$\bar \alpha_t = \prod_{i=1}^t \alpha_i$, 得到$x_t = \sqrt{\bar \alpha_t} x_0+ \sqrt{1-\bar \alpha_t} \epsilon$, 这就是我们最常见的形式==
 
 记前向每一步的加噪方差为 $\beta_t$，累积信号保留系数为 $\bar{\alpha}_t = \prod_{k=1}^t (1 - \beta_k)$（对应下文中的 $\alpha_t = \sqrt{\bar{\alpha}_t}$，$\sigma_t = \sqrt{1 - \bar{\alpha}_t}$）。前向过程满足：
 
