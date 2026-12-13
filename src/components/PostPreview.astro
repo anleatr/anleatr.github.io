@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 }
 
 const { post, heading: Heading = 'h2', class: className } = Astro.props;
-const { title, description, pubDate } = post.data;
+const { title, description, pubDate, heroImage } = post.data;
 const dateFormat = new Intl.DateTimeFormat('sv-SE', {
 	timeZone: 'Asia/Shanghai',
 	year: 'numeric',
@@ -26,10 +27,17 @@ const dateFormat = new Intl.DateTimeFormat('sv-SE', {
 		<time datetime={pubDate.toISOString()}><span class="sr-only">Created on </span>{dateFormat.format(pubDate)}</time>
 	</div>
 	<p>{description}</p>
+	{heroImage && <Image class="cover" src={heroImage} alt="" width={360} height={240} />}
 </a>
 
 <style>
 	.post-preview { display: grid; gap: 0.4rem; color: var(--text); text-decoration: none; }
+	.post-preview:has(.cover) { grid-template-columns: minmax(0, 1fr) min(30%, 10rem); column-gap: 1rem; }
+	.cover { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 100%; border-radius: 0.6rem; }
+	@media (max-width: 540px) {
+		.cover { grid-row: 1 / span 2; }
+		.post-preview p { grid-column: 1 / -1; }
+	}
 	.post-preview.card:is(:hover, :focus-visible) { border-color: var(--accent); }
 	.post-preview:is(:hover, :focus-visible) .title { color: var(--accent-soft); }
 	.title { font-size: clamp(1.1rem, 2vw, 1.4rem); overflow-wrap: anywhere; }

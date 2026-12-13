@@ -1,15 +1,12 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
-
-const section = Astro.url.pathname.split('/')[1];
-const pageLabel = section === '' ? 'Home Page' : section === 'research' ? 'Research' : section === 'blog' ? 'Blog' : '';
-const identity = pageLabel ? `${SITE_TITLE}'s ${pageLabel}` : SITE_TITLE;
 ---
 
+<div class="sky" aria-hidden="true"></div>
 <header class="shell site-header" transition:name="site-header" transition:animate="none">
 	<nav>
-		<a class="identity" href="/">{identity}</a>
+		<a class="identity" href="/">{SITE_TITLE}</a>
 		<div class="internal-links">
 			<HeaderLink href="/">Home</HeaderLink>
 			<HeaderLink href="/research">Research</HeaderLink>
@@ -46,12 +43,14 @@ const identity = pageLabel ? `${SITE_TITLE}'s ${pageLabel}` : SITE_TITLE;
 		const listeners = new AbortController();
 		let previousY = Math.max(0, window.scrollY);
 		window.addEventListener('scroll', () => {
+			if (document.body.matches('.home:not(.reading)')) return;
 			const y = Math.max(0, window.scrollY);
 			if (y === previousY) return;
-			const hidden = y > header.offsetHeight && y > previousY && !header.querySelector(':focus-visible');
-			header.classList.toggle('is-hidden', hidden);
-			header.inert = Boolean(hidden);
+			const hidden = y > previousY && y > header.offsetHeight && !header.querySelector(':focus-visible');
 			previousY = y;
+			if (hidden === header.inert) return;
+			header.classList.toggle('is-hidden', hidden);
+			header.inert = hidden;
 		}, { passive: true, signal: listeners.signal });
 		document.addEventListener('astro:before-preparation', () => {
 			header.classList.remove('is-hidden');
@@ -79,7 +78,7 @@ const identity = pageLabel ? `${SITE_TITLE}'s ${pageLabel}` : SITE_TITLE;
 		background: color-mix(in srgb, var(--surface) 55%, transparent);
 		backdrop-filter: blur(22px) saturate(140%);
 		box-shadow: 0 4px 20px color-mix(in srgb, var(--text) 5%, transparent);
-		transition: transform 200ms ease, opacity 200ms ease;
+		transition: transform 200ms ease, opacity 200ms ease, background-color 200ms ease;
 	}
 	header.is-hidden { transform: translateY(calc(-100% - 1.5rem)); opacity: 0; pointer-events: none; }
 	nav {
@@ -92,9 +91,8 @@ const identity = pageLabel ? `${SITE_TITLE}'s ${pageLabel}` : SITE_TITLE;
 	}
 	.identity {
 		color: var(--text);
-		font-family: var(--font-display);
-		font-size: 1.05rem;
-		font-weight: 700;
+		font: 600 1.78rem/1 var(--font-display);
+		letter-spacing: -0.035em;
 		text-decoration: none;
 	}
 	.internal-links {
@@ -105,6 +103,7 @@ const identity = pageLabel ? `${SITE_TITLE}'s ${pageLabel}` : SITE_TITLE;
 		transform: translateX(-50%);
 	}
 	@media (prefers-reduced-motion: reduce) { header { transition: none; } }
+	@media (max-width: 650px) { .identity { font-size: 1.35rem; } }
 	@media (max-width: 760px) {
 		nav {
 			min-height: auto;

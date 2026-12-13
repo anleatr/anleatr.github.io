@@ -18,10 +18,10 @@ const posts = (await getCollection('blog'))
 <!doctype html>
 <html lang="zh-CN">
 	<head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
-	<body>
+	<body class="home">
 		<Header />
 		<main class="shell page-grid">
-			<section class="home-profile card" aria-labelledby="home-greeting">
+			<section class="home-profile" aria-labelledby="home-greeting">
 				<Image class="avatar" src={Avatar} alt="Asera" width={512} height={512} loading="eager" />
 				<h1 id="home-greeting">
 					<span class="sr-only">{greeting}</span>
@@ -41,7 +41,10 @@ const posts = (await getCollection('blog'))
 				</div>
 			</section>
 
-			<div class="home-content">
+			<a class="enter" href="#home-content" aria-label="向下查看关于我和文章">
+				<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+			</a>
+			<div class="home-content" id="home-content">
 				<section class="home-about card" aria-labelledby="home-about">
 					<div class="section-heading"><h2 id="home-about">About</h2></div>
 					<div class="prose"><About /></div>
@@ -63,13 +66,111 @@ const posts = (await getCollection('blog'))
 	</body>
 </html>
 
+<script>
+	document.addEventListener('astro:page-load', () => {
+		const content = document.getElementById('home-content');
+		if (!content) return;
+
+		const page = document.body;
+		if (location.hash === '#home-content') {
+			page.classList.add('reading');
+			return;
+		}
+
+		const profile = page.querySelector<HTMLElement>('.home-profile')!;
+		const events = new AbortController();
+		let distance: number;
+		const update = () => {
+			const y = Math.max(0, window.scrollY);
+			if (y < distance) {
+				profile.style.translate = `0 calc(var(--intro-offset) * ${1 - y / distance})`;
+				return;
+			}
+
+			// Retire the intro once, keeping the same document point under the viewport.
+			events.abort();
+			page.classList.add('reading');
+			profile.style.removeProperty('translate');
+			window.scrollTo({ top: y - distance, behavior: 'instant' });
+			history.replaceState(history.state, '', '#home-content');
+		};
+		const measure = () => {
+			distance = content.offsetTop - parseFloat(getComputedStyle(content).scrollMarginTop);
+			update();
+		};
+		window.addEventListener('resize', measure, { signal: events.signal });
+		window.addEventListener('scroll', update, { passive: true, signal: events.signal });
+		document.addEventListener('astro:before-swap', () => events.abort(), { once: true, signal: events.signal });
+		measure();
+	});
+</script>
+
 <style>
-	.home-profile.card { display: grid; justify-items: center; gap: 1rem; border-color: transparent; background: none; text-align: center; }
-	.avatar { width: min(100%, 8.5rem); aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; object-fit: cover; }
-	.home-profile h1 { font-size: 1.125rem; }
+	:global(html:has(body.home)) { scrollbar-gutter: auto; }
+	.home {
+		--reading-top: 6.375rem;
+		--muted: light-dark(#3e4d68, #bbc3d3);
+		background: light-dark(#b8cdf3, #0b1120);
+	}
+	.home :global(.site-header) {
+		position: fixed;
+		inset-inline: 0;
+		margin-top: 0;
+		background: light-dark(#fffdfde0, color-mix(in srgb, var(--surface) 95%, transparent));
+		backdrop-filter: none;
+	}
+	.home:not(.reading) :global(.site-header) {
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(-1rem);
+	}
+	main { position: relative; padding-top: 0; view-transition-name: none; overflow-anchor: none; }
+	.home-profile {
+		--intro-offset: calc(50svh - 50% - var(--reading-top));
+		position: sticky;
+		top: var(--reading-top);
+		display: grid;
+		justify-items: center;
+		gap: 1rem;
+		/* Match the About heading's padding and card border. */
+		padding-block: calc(1.5rem + 1px);
+		color: light-dark(#172746, #fff);
+		text-align: center;
+	}
+	.home-content > :global(.card) {
+		background-color: light-dark(#fffdfdd9, color-mix(in srgb, var(--surface) 87%, transparent));
+	}
+	:global([data-theme="light"]) .home-content > :global(.card) {
+		border-color: #ffffffad;
+		box-shadow: 0 6px 24px #3742730d;
+	}
+	.home:not(.reading) .home-profile { translate: 0 var(--intro-offset); }
+	.avatar {
+		width: min(100%, 8.5rem);
+		aspect-ratio: 1;
+		border: 1px solid light-dark(#ffffffd9, #ffffff4d);
+		border-radius: 50%;
+		object-fit: cover;
+		box-shadow: 0 6px 26px light-dark(#38487538, #03061740);
+	}
+	.home-profile h1 { font-size: 1.125rem; text-shadow: 0 2px 8px light-dark(#ffffffab, #060c1c); }
+	.home:not(.reading) h1 { scale: 1.28; }
 	.greeting-letter { display: inline-block; white-space: pre; }
 	@media (prefers-reduced-motion: no-preference) {
-		.greeting-letter { animation: greeting-hop 420ms ease-out var(--letter-delay) both; }
+		.contact { transition: border-color 180ms ease, background-color 600ms ease-in-out; }
+		.home-profile { transition: color 600ms ease-in-out; }
+		.home-profile h1 { transition: scale 200ms ease-out, text-shadow 600ms ease-in-out; }
+		.home:not(.reading) :is(.avatar, .contacts, .enter) { animation: float-in 600ms cubic-bezier(.2,.75,.25,1) backwards; }
+		.home:not(.reading) .greeting-letter { animation: greeting-hop 440ms ease-out calc(120ms + var(--letter-delay)) backwards; }
+		.home:not(.reading) .contacts { animation-delay: 280ms; }
+		.home:not(.reading) .enter { animation-delay: 500ms; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(html:has(body.home)) { scroll-behavior: auto; }
+	}
+	@keyframes float-in {
+		from { opacity: 0; transform: translateY(1.25rem); }
+		to { opacity: 1; transform: translateY(0); }
 	}
 	@keyframes greeting-hop {
 		0% { opacity: 0; transform: translateY(0.55em); }
@@ -84,19 +185,63 @@ const posts = (await getCollection('blog'))
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.375rem 0.75rem;
-		border: 1px solid var(--line);
+		border: 1px solid light-dark(#ffffffbd, #e5ecff52);
 		border-radius: 0.6rem;
-		background: var(--surface-raised);
-		color: var(--accent-soft);
+		background: light-dark(#fffdfda6, #101d3699);
 		font: 1.0625rem/1.25 Consolas, monospace;
 		text-decoration: none;
 	}
 	.contact svg { width: 1.25rem; height: 1.25rem; }
 	.contact span { text-align: center; }
-	.contact:hover { border-color: var(--accent); }
-	.home-content { display: grid; gap: var(--layout-gap); }
+	.contact:hover { border-color: currentColor; }
+	.enter {
+		position: absolute;
+		top: calc(100svh - 4.75rem);
+		left: 50%;
+		translate: -50%;
+		display: grid;
+		place-items: center;
+		width: 3rem;
+		height: 3rem;
+		color: #fff;
+		filter: drop-shadow(0 1px 5px #030617);
+	}
+	.enter:hover { color: #ffdbab; }
+	.reading .enter { display: none; }
+	.home-content {
+		display: grid;
+		align-content: start;
+		gap: var(--layout-gap);
+		margin-top: 100svh;
+		min-height: calc(100svh - var(--reading-top));
+		scroll-margin-top: var(--reading-top);
+	}
+	.reading .home-content { margin-top: var(--reading-top); }
 	.home-about .prose { color: var(--muted); }
 	.home-about .prose > :global(:last-child) { margin-bottom: 0; }
 	.latest-list > li + li { border-top: 1px solid var(--line); }
 	.latest-list :global(.post-preview) { padding-block: 0.85rem; }
+	@media (max-width: 767px) {
+		.home { --reading-top: 9.5rem; }
+		.home-profile {
+			--intro-offset: 0px;
+			position: relative;
+			top: auto;
+			min-height: calc(100svh - var(--layout-gap));
+			align-content: start;
+			padding-top: 9svh;
+		}
+		.reading .home-profile { display: none; }
+		.home:not(.reading) h1 { scale: 1.15; }
+		.home-content { margin-top: 0; }
+		.avatar { width: min(7rem, 15svh); }
+		.contacts { display: flex; width: auto; }
+		.contact { font-size: 0.94rem; }
+	}
+	@media (max-height: 480px) {
+		.home-profile { gap: 0.7rem; }
+		.avatar { width: 21svh; }
+		.contacts { display: flex; width: auto; }
+		.contact { padding-inline: 0.45rem; font-size: 0.875rem; }
+	}
 </style>

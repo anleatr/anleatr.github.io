@@ -2,6 +2,7 @@
 title: 相机可控的Image2Video方法
 description: 梳理近期读到的camera control I2V方法，面向驾驶世界模型
 imageFolder: camera-controlled-image-to-video
+heroImage: ../../assets/sky/journey.webp
 pubDate: 2026-11-15T12:16+08:00
 updatedDate: 2026-11-26T14:55+08:00
 ---
