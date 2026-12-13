@@ -2,7 +2,7 @@
 title: World Model for Autonomous Driving
 description: 自动驾驶世界模型Paper Reading
 imageFolder: world-model-for-autonomous-driving
-heroImage: ../../assets/sky/city.webp
+heroImage: https://img.asera.top/blog/world-model-for-autonomous-driving/20261213-b1121ecca8dd447ba28457c52d6ebe2a.webp
 pubDate: 2026-10-03T17:06+08:00
 updatedDate: 2026-10-28T19:30+08:00
 ---

@@ -2,7 +2,7 @@
 title: World Model Paper Reading
 description: 记录读论文过程中的一些思考
 imageFolder: world-model-paper-reading
-heroImage: ../../assets/sky/book.webp
+heroImage: https://img.asera.top/blog/world-model-paper-reading/20261213-fb83dafa16c5461fae465f96d660889a.webp
 pubDate: 2026-10-02T13:59+08:00
 updatedDate: 2026-10-03T16:57+08:00
 ---

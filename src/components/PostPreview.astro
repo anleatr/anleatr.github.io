@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -27,10 +26,7 @@ const dateFormat = new Intl.DateTimeFormat('sv-SE', {
 		<time datetime={pubDate.toISOString()}><span class="sr-only">Created on </span>{dateFormat.format(pubDate)}</time>
 	</div>
 	{description && <p>{description}</p>}
-	{heroImage && (
-		<Image class="cover" src={heroImage} alt="" widths={[360, 540, 720]}
-			sizes="(max-width: 544px) 38vw, (max-width: 1120px) 44vw, 480px" />
-	)}
+	{heroImage && <img class="cover" src={heroImage} alt="" loading="lazy" decoding="async" />}
 </a>
 
 <style>

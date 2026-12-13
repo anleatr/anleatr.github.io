@@ -2,7 +2,7 @@
 title: 理解Diffusion Model
 description: ""
 imageFolder: Learning-Diffusion-Model
-heroImage: ../../assets/sky/diffusion.webp
+heroImage: https://img.asera.top/blog/Learning-Diffusion-Model/20261213-d3f48bd5972f43198aeec1438dcaa2dd.webp
 pubDate: 2026-12-01T16:00+08:00
 updatedDate: 2026-12-05T18:06+08:00
 ---
