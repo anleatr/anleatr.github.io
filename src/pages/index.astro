@@ -162,7 +162,12 @@ const posts = (await getCollection('blog'))
 		object-fit: cover;
 		box-shadow: 0 6px 26px light-dark(#38487538, #03061740);
 	}
-	.home-profile h1 { font-size: 1.125rem; text-shadow: 0 2px 8px light-dark(#ffffffab, #060c1c); }
+	.home-profile h1 {
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: 1.125rem;
+		text-shadow: 0 2px 8px light-dark(#ffffffab, #060c1c);
+	}
 	.home:not(.reading) h1 { scale: 1.28; }
 	.greeting-letter { display: inline-block; white-space: pre; }
 	@media (prefers-reduced-motion: no-preference) {
@@ -233,7 +238,7 @@ const posts = (await getCollection('blog'))
 	.home-about .prose { color: var(--muted); }
 	.home-about .prose > :global(:last-child) { margin-bottom: 0; }
 	.latest-list > li + li { border-top: 1px solid var(--line); }
-	.latest-list :global(.post-preview) { padding-block: 0.85rem; }
+	.latest-list > li { padding-block: 0.85rem; }
 	@media (max-width: 767px) {
 		.home { --reading-top: 9.5rem; }
 		.home-profile {
