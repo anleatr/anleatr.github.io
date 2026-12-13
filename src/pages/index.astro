@@ -6,6 +6,7 @@ import BaseHead from '../components/BaseHead.astro';
 import ContributionCalendar from '../components/ContributionCalendar.astro';
 import Header from '../components/Header.astro';
 import PostPreview from '../components/PostPreview.astro';
+import { Content as About } from '../content/about.md';
 import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const greeting = "Hi, I'm Asera";
@@ -43,7 +44,7 @@ const posts = (await getCollection('blog'))
 			<div class="home-content">
 				<section class="home-about card" aria-labelledby="home-about">
 					<div class="section-heading"><h2 id="home-about">About</h2></div>
-					<p>{SITE_DESCRIPTION}</p>
+					<div class="prose"><About /></div>
 				</section>
 				<ContributionCalendar />
 				<section class="card" aria-labelledby="home-latest">
@@ -94,7 +95,8 @@ const posts = (await getCollection('blog'))
 	.contact span { text-align: center; }
 	.contact:hover { border-color: var(--accent); }
 	.home-content { display: grid; gap: var(--layout-gap); }
-	.home-about p { margin: 0; color: var(--muted); }
+	.home-about .prose { color: var(--muted); }
+	.home-about .prose > :global(:last-child) { margin-bottom: 0; }
 	.latest-list > li + li { border-top: 1px solid var(--line); }
 	.latest-list :global(.post-preview) { padding-block: 0.85rem; }
 </style>
