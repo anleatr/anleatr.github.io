@@ -50,7 +50,26 @@ body {
 	line-height: 1.75;
 	-webkit-font-smoothing: antialiased;
 }
+.starlight {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: var(--background);
+}
+.starlight::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: light-dark(#677fb8, #d4e4ff);
+	mask: url("../assets/sky/stars.svg") center top / 840px 620px repeat;
+}
+.starlight[data-section="research"]::before {
+	background: light-dark(#806fad, #ddd6ff);
+	mask-position: left 68px top 137px;
+}
 .sky {
+	--night: 0;
+	--sky-x: 76%;
 	--sky-art: url("../assets/sky/dawn.webp");
 	--sky-edge: #d4e1fa;
 	--sky-tint: #f4f3ff45;
@@ -58,14 +77,8 @@ body {
 	z-index: -1;
 	inset: 0 0 auto;
 	height: calc(var(--sky-top) + var(--sky-height));
+	overflow: clip;
 	mask-image: linear-gradient(black calc(100% - var(--sky-height) * 0.2), transparent);
-}
-/* Soften the mountains behind the article outline, below the night layer. */
-.sky:has(~ .article-grid)::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(90deg, #f3f6ffe6, #f3f6ffcc 24%, transparent 48%);
 }
 .sky::after {
 	content: "";
@@ -74,23 +87,48 @@ body {
 	--sky-tint: #060d2044;
 	position: absolute;
 	inset: 0;
-	opacity: 0;
+	opacity: var(--night);
 }
-[data-theme="dark"] .sky::after { opacity: 1; }
+[data-theme="dark"] .sky { --night: 1; }
 @media (prefers-reduced-motion: no-preference) {
-	.sky::after { transition: opacity 600ms ease-in-out; }
 	.card { transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease; }
+	.starlight, .starlight::before { transition: background-color 300ms ease; }
 }
 .sky, .sky::after {
 	background:
 		linear-gradient(var(--sky-edge) var(--sky-top), transparent calc(var(--sky-top) + 3rem)),
-		var(--sky-art) 76% bottom / auto var(--sky-height) no-repeat var(--sky-edge);
+		var(--sky-art) var(--sky-x) bottom / auto var(--sky-height) no-repeat var(--sky-edge);
+}
+/* Match the artwork's crop so only the globe moves, behind the near side of the rings. */
+.sky-frame {
+	position: absolute;
+	z-index: 1;
+	left: var(--sky-x);
+	bottom: 0;
+	translate: calc(-1 * var(--sky-x)) 0;
+	height: var(--sky-height);
+	aspect-ratio: 2.8;
+	pointer-events: none;
+	mix-blend-mode: hard-light;
+}
+.planet {
+	position: absolute;
+	left: 63.85%;
+	top: 4%;
+	width: 21.9%;
+	height: 58.2%;
+	opacity: 0;
+	mask-image: radial-gradient(ellipse closest-side, black 78%, transparent),
+		linear-gradient(159.4deg, black 51.8%, transparent 52.9% 58.5%, black 59.6%);
+	mask-composite: intersect;
 }
 .archive h1 { color: light-dark(var(--text), #fff); }
 @media (max-width: 760px) {
-	.sky, .sky::after { background-position: center, 92% bottom; }
+	.sky { --sky-x: 92%; }
 }
 .home .sky {
+	--sky-x: 80%;
+	container-type: size;
 	position: fixed;
 	inset: 0;
 	height: auto;
@@ -99,17 +137,24 @@ body {
 }
 .home .sky, .home .sky::after {
 	background: linear-gradient(90deg, var(--sky-tint), transparent 60%),
-		var(--sky-art) 80% center / cover no-repeat var(--sky-edge);
+		var(--sky-art) var(--sky-x) center / cover no-repeat var(--sky-edge);
+}
+@media (min-width: 768px) {
+	.home .sky-frame {
+		height: max(100cqh, 100cqw / 2.8);
+		bottom: 50%;
+		translate: calc(-1 * var(--sky-x)) 50%;
+	}
 }
 @media (max-aspect-ratio: 5/4) {
-	.home .sky, .home .sky::after { background-position: center, 73% center; }
+	.home .sky { --sky-x: 73%; }
 }
 @media (max-width: 767px) {
-	.home .sky { --sky-edge: #c4d4f8; }
+	.home .sky { --sky-edge: #c4d4f8; --sky-x: 83%; --sky-height: 70svh; }
 	.home .sky::after { --sky-edge: #0b1120; }
 	.home .sky, .home .sky::after {
-		background: linear-gradient(var(--sky-edge), transparent 36%) center bottom / 100% 70svh no-repeat,
-			var(--sky-art) 83% bottom / auto 70svh no-repeat var(--sky-edge);
+		background: linear-gradient(var(--sky-edge), transparent 36%) center bottom / 100% var(--sky-height) no-repeat,
+			var(--sky-art) var(--sky-x) bottom / auto var(--sky-height) no-repeat var(--sky-edge);
 	}
 	.home .sky::before {
 		content: "";

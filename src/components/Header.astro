@@ -1,9 +1,18 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+
+const section = Astro.url.pathname.split('/')[1];
+const starry = section === 'research' || section === 'blog';
 ---
 
-<div class="sky" aria-hidden="true"></div>
+{starry ? (
+	<div class="starlight" data-section={section} aria-hidden="true"></div>
+) : (
+	<div class="sky" aria-hidden="true">
+		<div class="sky-frame"><canvas class="planet" width="448" height="448"></canvas></div>
+	</div>
+)}
 <header class="shell site-header" transition:name="site-header" transition:animate="none">
 	<nav>
 		<a class="identity" href="/">{SITE_TITLE}</a>
@@ -24,6 +33,8 @@ import HeaderLink from './HeaderLink.astro';
 <script>
 	document.addEventListener('astro:page-load', () => {
 		const header = document.querySelector<HTMLElement>('.site-header')!;
+		const sky = document.querySelector<HTMLElement>('.sky');
+		const animation = sky && import('../planet');
 		const themeToggle = header.querySelector<HTMLButtonElement>('.theme-toggle')!;
 		function updateThemeButton() {
 			const dark = document.documentElement.dataset.theme === 'dark';
@@ -32,11 +43,25 @@ import HeaderLink from './HeaderLink.astro';
 			themeToggle.title = label;
 			themeToggle.setAttribute('aria-pressed', String(dark));
 		}
-		themeToggle.addEventListener('click', () => {
+		themeToggle.addEventListener('click', async () => {
+			if (themeToggle.ariaBusy === 'true') return;
 			const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
 			document.documentElement.dataset.theme = theme;
 			localStorage.setItem('asera-theme', theme);
 			updateThemeButton();
+			if (!sky || !animation || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			const planet = sky.querySelector('canvas')!;
+			if (planet.getBoundingClientRect().bottom <= 0) return;
+
+			themeToggle.ariaBusy = 'true';
+			try {
+				const { spinPlanet } = await animation;
+				await spinPlanet(sky, planet, theme === 'dark');
+			} finally {
+				sky.style.removeProperty('--night');
+				planet.style.removeProperty('opacity');
+				themeToggle.ariaBusy = null;
+			}
 		});
 		updateThemeButton();
 

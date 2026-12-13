@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="620" viewBox="0 0 840 620">
+  <g stroke="white" stroke-linecap="round">
+    <path opacity=".36" stroke-width="1.4" d="
+      M18 185h0 M41 497h0 M74 261h0 M97 412h0 M117 581h0 M132 142h0 M169 385h0
+      M187 53h0 M203 276h0 M229 339h0 M247 502h0 M261 21h0 M270 182h0 M312 558h0
+      M319 120h0 M333 304h0 M344 282h0 M366 438h0 M391 50h0 M415 521h0 M423 183h0
+      M442 608h0 M475 392h0 M502 148h0 M511 289h0 M545 456h0 M562 561h0 M587 63h0
+      M601 257h0 M627 291h0 M661 410h0 M676 27h0 M681 482h0 M700 168h0 M737 526h0
+      M748 325h0 M779 89h0 M786 572h0 M792 445h0 M817 49h0 M825 238h0"/>
+    <path opacity=".55" stroke-width="2" d="
+      M23 321h0 M64 84h0 M147 461h0 M211 588h0 M243 259h0 M291 363h0 M362 167h0
+      M407 339h0 M504 35h0 M534 508h0 M638 132h0 M644 599h0 M721 232h0 M813 374h0"/>
+  </g>
+  <defs>
+    <path id="spark" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5Z"/>
+  </defs>
+  <g fill="white" opacity=".72">
+    <use href="#spark" x="48" y="403"/>
+    <use href="#spark" transform="translate(281 86) scale(.75)"/>
+    <use href="#spark" x="586" y="352"/>
+    <use href="#spark" transform="translate(778 198) scale(.75)"/>
+  </g>
+</svg>

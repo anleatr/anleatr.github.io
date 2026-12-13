@@ -19,6 +19,20 @@ const posts = (await getCollection('blog'))
 <html lang="zh-CN">
 	<head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
 	<body class="home">
+		<script is:inline>
+			// On a full load, set the starting position before Astro restores its history entry.
+			if (!document.body.classList.contains('reading')) {
+				if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+					document.body.classList.add('reading');
+				} else if (history.state || location.hash === '#home-content') {
+					history.scrollRestoration = 'manual';
+					const url = new URL(location.href);
+					if (url.hash === '#home-content') url.hash = '';
+					const state = history.state && { ...history.state, scrollX: 0, scrollY: 0 };
+					history.replaceState(state, '', url);
+				}
+			}
+		</script>
 		<Header />
 		<main class="shell page-grid">
 			<section class="home-profile" aria-labelledby="home-greeting">
@@ -41,9 +55,9 @@ const posts = (await getCollection('blog'))
 				</div>
 			</section>
 
-			<a class="enter" href="#home-content" aria-label="向下查看关于我和文章">
+			<button class="enter" type="button" aria-label="向下查看关于我和文章">
 				<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
-			</a>
+			</button>
 			<div class="home-content" id="home-content">
 				<section class="home-about card" aria-labelledby="home-about">
 					<div class="section-heading"><h2 id="home-about">About</h2></div>
@@ -68,14 +82,9 @@ const posts = (await getCollection('blog'))
 
 <script>
 	document.addEventListener('astro:page-load', () => {
-		const content = document.getElementById('home-content');
-		if (!content) return;
-
 		const page = document.body;
-		if (location.hash === '#home-content') {
-			page.classList.add('reading');
-			return;
-		}
+		const content = document.getElementById('home-content');
+		if (!content || page.classList.contains('reading')) return;
 
 		const profile = page.querySelector<HTMLElement>('.home-profile')!;
 		const events = new AbortController();
@@ -92,12 +101,12 @@ const posts = (await getCollection('blog'))
 			page.classList.add('reading');
 			profile.style.removeProperty('translate');
 			window.scrollTo({ top: y - distance, behavior: 'instant' });
-			history.replaceState(history.state, '', '#home-content');
 		};
 		const measure = () => {
 			distance = content.offsetTop - parseFloat(getComputedStyle(content).scrollMarginTop);
 			update();
 		};
+		page.querySelector('.enter')!.addEventListener('click', () => content.scrollIntoView(), { signal: events.signal });
 		window.addEventListener('resize', measure, { signal: events.signal });
 		window.addEventListener('scroll', update, { passive: true, signal: events.signal });
 		document.addEventListener('astro:before-swap', () => events.abort(), { once: true, signal: events.signal });
@@ -203,6 +212,10 @@ const posts = (await getCollection('blog'))
 		place-items: center;
 		width: 3rem;
 		height: 3rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
 		color: #fff;
 		filter: drop-shadow(0 1px 5px #030617);
 	}
