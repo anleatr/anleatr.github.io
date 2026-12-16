@@ -4,41 +4,43 @@ description: ""
 imageFolder: Learning-Diffusion-Model
 heroImage: https://img.asera.top/blog/Learning-Diffusion-Model/20261213-d3f48bd5972f43198aeec1438dcaa2dd.webp
 pubDate: 2026-12-01T16:00+08:00
-updatedDate: 2026-12-05T18:06+08:00
+updatedDate: 2026-12-16T15:27+08:00
 ---
 ## 采样过程(如何从$x_t$采样到$x_{t-1}$)
 
 ### 两个基本假设
 
-1. 前向加噪过程是一阶马尔可夫过程，即 $q(x_{t} | x_{t-1}, x_0) = q(x_{t}|q_{x-1})$ ，后面推导会用到
+1. 前向加噪过程是一阶马尔可夫过程，即 $q(x_{t} | x_{t-1}, x_0) = q(x_{t}|x_{t-1})$ ，后面推导会用到
 2. 单步步长足够小（$\beta_t \rightarrow 0$ ，即总步数 T 很大）时，真实的反向单步分布 $q(x_{t-1}|x_t)$近似为高斯分布, TODO:  **这个留个坑，后面推一遍**
 
 ### 推导过程
 
 因为推导过程太长了， 我们把重点内容高亮，以区分推导中的重要节点
 
-每一次加噪递推公式为: $x_t = \sqrt{1-\beta_t} x_{t-1} + \sqrt{\beta_t} \epsilon$，$\epsilon \sim \mathcal{N}(0, I)$ , $\beta_t \in (0,1)$, 当前步的噪声方差系数，由噪声调度器决定。
+> 预备知识
 
-令 $\alpha_t = 1 - \beta_t$, 改写为$x_t = \sqrt{\alpha_t} x_{t-1} + \sqrt{1-\alpha_t} \epsilon$
+每一次加噪递推公式为: 
+$$x_t = \sqrt{\alpha_t} x_{t-1} + \sqrt{1-\alpha_t} \epsilon_t,   \space \epsilon_t \sim \mathcal{N}(0, I), \alpha_t \in (0,1)$$
 
-根据高中数学，我们可以根据递推公式推出通用公式 ：
-$$x_t = \sqrt{\prod_{i=1}^t \alpha_i} x_0 + \sqrt{1-\prod_{i=1}^t \alpha_i } \epsilon, \epsilon \sim \mathcal{N}(0, I)$$
+根据递推公式和概率论，推出通用公式 ：
+$$x_t = \sqrt{\prod_{i=1}^t \alpha_i} x_0 + \sqrt{1-\prod_{i=1}^t \alpha_i } \epsilon_t, \epsilon_t \sim \mathcal{N}(0, I)$$
+
 ==🟠令$\bar \alpha_t = \prod_{i=1}^t \alpha_i$, 得到$x_t = \sqrt{\bar \alpha_t} x_0+ \sqrt{1-\bar \alpha_t} \epsilon$, 这就是我们最常见的形式==
 
-记前向每一步的加噪方差为 $\beta_t$，累积信号保留系数为 $\bar{\alpha}_t = \prod_{k=1}^t (1 - \beta_k)$（对应下文中的 $\alpha_t = \sqrt{\bar{\alpha}_t}$，$\sigma_t = \sqrt{1 - \bar{\alpha}_t}$）。前向过程满足：
+我们上面都是用的符号$\alpha_t$, 可以视作信号强度，现在引入$\beta_t = 1- \alpha_t$ 作为噪音方差
 
 - **单步加噪分布**：$q(x_t \mid x_{t-1}) = \mathcal{N}\big(x_t;\; \sqrt{1 - \beta_t}\, x_{t-1},\; \beta_t I\big)$
 - **任意步加噪分布**：$q(x_t \mid x_0) = \mathcal{N}\big(x_t;\; \sqrt{\bar{\alpha}_t}\, x_0,\; (1 - \bar{\alpha}_t) I\big)$
 
-#### 第 1 步：利用贝叶斯公式求后验分布 $q(x_{t-1} \mid x_t, x_0)$
+> 第 1 步：利用贝叶斯公式求后验分布 $q(x_{t-1} \mid x_t, x_0)$
 
-直接求 $q(x_{t-1} \mid x_t)$ 不可解，因此先引入条件 $x_0$。根据贝叶斯公式以及**基本假设 1（一阶马尔可夫性）**：
+直接求 $q(x_{t-1} \mid x_t)$ 不可解，因此先引入条件 $x_0$。根据贝叶斯公式以及**基本假设 1**：
 
 $$
 q(x_{t-1} \mid x_t, x_0) = \frac{q(x_t \mid x_{t-1}, x_0)\, q(x_{t-1} \mid x_0)}{q(x_t \mid x_0)} = \frac{q(x_t \mid x_{t-1})\, q(x_{t-1} \mid x_0)}{q(x_t \mid x_0)}
 $$
 
-由于分子分母都是高斯分布，将高斯密度函数的指数部分展开，只保留与 $x_{t-1}$ 有关的二次项和一次项：
+我们发现，分子分母都是高斯分布，将高斯密度函数的指数部分展开，只保留与 $x_{t-1}$ 有关的二次项和一次项：
 
 $$
 \begin{aligned}
@@ -58,28 +60,29 @@ $$
   \tilde{\mu}_t(x_t, x_0) = \tilde{\beta}_t \left(\frac{\sqrt{1 - \beta_t}}{\beta_t} x_t + \frac{\sqrt{\bar{\alpha}_{t-1}}}{1 - \bar{\alpha}_{t-1}} x_0\right) = \frac{\sqrt{\bar{\alpha}_{t-1}}\, \beta_t}{1 - \bar{\alpha}_t}\, x_0 + \frac{\sqrt{1 - \beta_t}\,(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\, x_t
   $$
 
-#### 第 2 步：用 $\hat{x}_0^t$ 替代未知的 $x_0$，完成单步采样
+==🟠也就是说 $q(x_{t-1} | x_t, x_0)$ 也是一个高斯分布，并且可以求出均值和方差== ：
+$$q(x_{t-1} | x_t, x_0) = \mathcal N (\tilde{\mu}_t, \tilde{\beta}_tI)$$
+其中，方差全是超参数可以直接算，但是均值中包含$x_0$, 是用网络估计出来的。
 
-实际推理时我们并不知道真实的 $x_0$。基于**基本假设 2**，我们用单峰高斯分布 $p_\theta(x_{t-1} \mid x_t) = \mathcal{N}\big(\mu_\theta(x_t, t),\; \tilde{\beta}_t I\big)$ 近似真实反向分布，并将网络反解出的一步干净估计 $\hat{x}_0^t = \frac{x_t - \sqrt{1 - \bar{\alpha}_t}\,\epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}$ 代入上面的 $\tilde{\mu}_t(x_t, x_0)$：
+> 第 2 步：用 $\hat{x}_0^t$ 替代未知的 $x_0$，完成单步采样
 
+首先模型估计噪音，我们可以通过加噪公式反解出干净估计：$\hat{x}_0^t = \frac{x_t - \sqrt{1 - \bar{\alpha}_t}\,\epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}$
+
+将其带入上面的后验均值$\tilde{\mu}_t(x_t, x_0)$， 得到：
 $$
 \begin{aligned}
-\mu_\theta(x_t, t) &= \frac{\sqrt{\bar{\alpha}_{t-1}}\, \beta_t}{1 - \bar{\alpha}_t} \cdot \frac{x_t - \sqrt{1 - \bar{\alpha}_t}\,\epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}} + \frac{\sqrt{1 - \beta_t}\,(1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t}\, x_t \\
-&= \frac{1}{\sqrt{1 - \beta_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\, \epsilon_\theta(x_t, t) \right)
+\mu_\theta(x_t, t) = \frac{1}{\sqrt{1 - \beta_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\, \epsilon_\theta(x_t, t) \right)
 \end{aligned}
 $$
 
-*(注：化简中用到了 $\frac{\sqrt{\bar{\alpha}_{t-1}}}{\sqrt{\bar{\alpha}_t}} = \frac{1}{\sqrt{1 - \beta_t}}$ 以及 $\beta_t + (1 - \beta_t)(1 - \bar{\alpha}_{t-1}) = 1 - \bar{\alpha}_t$。)*
-
-最后通过高斯重参数化从 $\mathcal{N}\big(\mu_\theta(x_t, t),\; \tilde{\beta}_t I\big)$ 中采样，即得到 **DDPM 从 $x_t$ 到 $x_{t-1}$ 的采样公式**：
+好的，现在我们已经得到了一个具体的，能够直接计算的均值和方差，我们可以从该分布中进行一步采样（也叫重参数化），即得到 **DDPM 从 $x_t$ 到 $x_{t-1}$ 的采样公式**：
 
 $$
 x_{t-1} = \mu_\theta(x_t, t) + \sqrt{\tilde{\beta}_t}\, z, \qquad z \sim \mathcal{N}(0, I)
 $$
+注意这里我们推导时，把$q(x_{t-1} | x_t)$ 假设为了单峰高斯分布，这是在步长很小下的基本假设，而实际是多峰的
 
-*(最后一步 $t = 1 \to 0$ 时不加随机噪声，直接取 $z = 0$。)*
-
-#### 第 3 步：改写为统一形式，对接 DDIM 与 Flow Matching
+> 第 3 步：改写为统一形式，对接 DDIM 与 Flow Matching
 
 将 $x_t = \sqrt{\bar{\alpha}_t}\,\hat{x}_0^t + \sqrt{1 - \bar{\alpha}_t}\,\epsilon_\theta$ 代回上式并记 $\alpha_t = \sqrt{\bar{\alpha}_t},\; \sigma_t = \sqrt{1 - \bar{\alpha}_t}$，可恒等变形为：
 
