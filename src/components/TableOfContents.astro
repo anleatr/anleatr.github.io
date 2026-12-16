@@ -1,7 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 
-interface Props { headings: MarkdownHeading[] }
+interface Props { headings: (MarkdownHeading & { mathHtml?: string })[] }
 const { headings } = Astro.props;
 const minDepth = Math.min(...headings.map((heading) => heading.depth));
 const ancestors: number[] = [];
@@ -30,10 +30,10 @@ const items = headings.map((heading, index) => {
 			{items.map((heading, index) => (
 				<li id={`toc-entry-${index}`} data-parent={heading.parent} style={`--depth: ${heading.depth - minDepth}`}>
 					{items[index + 1]?.parent === index && (
-						<button class="section-toggle" type="button" aria-label={`折叠或展开：${heading.text}`} aria-expanded="true" aria-controls={items.map((item, child) => item.parent === index ? `toc-entry-${child}` : '').filter(Boolean).join(' ')}><span aria-hidden="true">⌄</span></button>
+						<button class="section-toggle" type="button" aria-label="折叠或展开子章节" aria-describedby={`toc-label-${index}`} aria-expanded="true" aria-controls={items.map((item, child) => item.parent === index ? `toc-entry-${child}` : '').filter(Boolean).join(' ')}><span aria-hidden="true">⌄</span></button>
 					)}
-					<a href={`#${heading.slug}`} data-heading-id={heading.slug}>
-						{heading.text}
+					<a id={`toc-label-${index}`} href={`#${heading.slug}`} data-heading-id={heading.slug}>
+						{heading.mathHtml ? <Fragment set:html={heading.mathHtml} /> : heading.text}
 					</a>
 				</li>
 			))}
@@ -67,6 +67,7 @@ const items = headings.map((heading, index) => {
 	.section-toggle:hover { background: var(--surface-raised); color: var(--text); }
 	.section-toggle[aria-expanded="false"] span { transform: rotate(-90deg); }
 	nav a { display: block; padding: 0.5rem; border-radius: 0.5rem; color: var(--muted); font-size: 0.875rem; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+	nav a :global(.katex) { font-size: 1.1em; }
 	li:has(> .section-toggle) > a { padding-right: 1.75rem; }
 	a:hover { color: var(--text); }
 	a[aria-current="location"] { color: var(--accent-soft); background: color-mix(in srgb, var(--accent) 12%, transparent); }

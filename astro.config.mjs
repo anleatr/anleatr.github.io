@@ -1,12 +1,50 @@
 // @ts-check
 
+import { rehypeHeadingIds } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import { toHtml } from 'hast-util-to-html';
 import remarkMath from 'remark-math';
 import { remarkMark } from 'remark-mark-highlight';
 import rehypeKatex from 'rehype-katex';
-import { visit } from 'unist-util-visit';
+import { SKIP, visit } from 'unist-util-visit';
+
+// Obsidian also treats $$…$$ on a single line as display math.
+/** @type {import('@astrojs/markdown-remark').RemarkPlugin} */
+const remarkObsidianMath = () => (tree, file) => {
+	const source = String(file);
+	visit(tree, 'inlineMath', (node) => {
+		if (node.position && source.startsWith('$$', node.position.start.offset)) {
+			node.data = { ...node.data, hProperties: { className: ['language-math', 'math-display'] } };
+		}
+	});
+};
+
+// Keep Astro's existing anchors. In the TOC each formula is a single KaTeX
+// subtree, so its MathML, TeX annotation and visible glyphs aren't read as text.
+/** @type {import('@astrojs/markdown-remark').RehypePlugin} */
+const rehypeMathHeadings = () => (tree, file) => {
+	const headings = new Map(file.data.astro?.headings?.map((heading) => [heading.slug, heading]));
+	visit(tree, 'element', (node) => {
+		const heading = typeof node.properties.id === 'string' && headings.get(node.properties.id);
+		if (!heading) return;
+		/** @type {(import('hast').Text | import('hast').Element)[]} */
+		const label = [];
+		visit(node, (child) => {
+			if (child.type === 'text') label.push(child);
+			const classes = child.type === 'element' && child.properties.className;
+			if (child.type === 'element' && Array.isArray(classes) && classes.includes('katex')) {
+				label.push(child);
+				return SKIP;
+			}
+		});
+		if (label.some((part) => part.type === 'element')) {
+			Object.assign(heading, { mathHtml: toHtml(label) });
+		}
+		return SKIP;
+	});
+};
 
 /** @type {import('unified').Plugin<[], import('hast').Root>} */
 const rehypeImageWidth = () => (tree) => {
@@ -48,8 +86,8 @@ export default defineConfig({
 	site: 'https://anleatr.github.io',
 	prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 	markdown: {
-		remarkPlugins: [remarkMath, remarkMark],
-		rehypePlugins: [rehypeImageWidth, rehypeHighlightColor, rehypeKatex],
+		remarkPlugins: [remarkMath, remarkObsidianMath, remarkMark],
+		rehypePlugins: [rehypeImageWidth, rehypeHighlightColor, rehypeKatex, rehypeHeadingIds, rehypeMathHeadings],
 	},
 	integrations: [mdx(), sitemap()],
 });
